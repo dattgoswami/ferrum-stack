@@ -13,6 +13,7 @@ A composable autonomous software engineering platform where coding agents act, r
 | 3 | [ap2-rust](https://github.com/dattgoswami/ap2-rust) | Rust | Agent-payments trust layer — AP2 mandates, SD-JWT chains, constraint verification, A2A helpers, CLI demos. |
 | 3 | [taste-memory](https://github.com/dattgoswami/taste-memory) | Python | Preference and persona memory — user profiles, versioned prompt assets, episodic interaction memory for agents. |
 | 2 | [ferrum-memory](https://github.com/dattgoswami/ferrum-memory) | Python | Memory layer — working memory, hybrid retrieval, and prioritized experience replay buffer. |
+| 2 | [synapse](https://github.com/dattgoswami/synapse) | Rust | In-memory agent task graph — Neo4j-inspired property graph for Goal / Plan / Step / Outcome recall, embeddable in-process with optional gRPC / MCP daemon. |
 | 2 | [ferrum-evals](https://github.com/dattgoswami/ferrum-evals) | Python | Evaluation harness — correctness, safety, trajectory quality, BWT/FWT continual-learning metrics. |
 | 2 | [PersonalKB](https://github.com/dattgoswami/PersonalKB) | Python | Offline-first CLI RAG — grounded hybrid retrieval over personal technical libraries, zero API cost. |
 | 1 | [ferrum-gateway](https://github.com/dattgoswami/ferrum-gateway) | Rust | Standalone service gateway — generic HTTP routing, auth, limits, streaming, metrics; optional LLM/MCP/Ferrum adapters. |
@@ -39,6 +40,10 @@ A composable autonomous software engineering platform where coding agents act, r
 ## AP2 Fit
 
 `ap2-rust` sits in Layer 3 as the agent-commerce trust layer. It gives Ferrum agents verifiable user intent, checkout, payment, and receipt chains through AP2 mandates, RFC 8785 canonical JSON, JOSE signing, SD-JWT / KB-JWT / dSD-JWT delegation, constraint verification, and A2A helpers.
+
+## Synapse Fit
+
+`synapse` sits in Layer 2 as the agent task-graph memory. Where `ferrum-memory` stores free-form episodes and vectors for hybrid retrieval, `synapse` stores the typed `Goal` / `Plan` / `Step` / `Tool` / `Outcome` graph behind each run — first-class edges, microsecond reads inside the tool-call loop, and a small Cypher subset for traversal. Default deployment is in-process (every agent links the engine); the optional `synapsed` daemon exposes the same engine over gRPC / HTTP / MCP when multiple agent processes need to share one memory.
 
 ---
 
@@ -202,6 +207,14 @@ A composable autonomous software engineering platform where coding agents act, r
 ||    approves prompt material before agents see it                         ||
 ||    stores: PostgreSQL + Qdrant                                            ||
 ||    :8001  (Sprint 2)                                                     ||
+||                                                                            ||
+||  ap2-rust         Rust                                                    ||
+||    agent-payments trust layer -- verifiable user intent and receipts      ||
+||    AP2 mandates: Intent, Cart, Payment, Receipt chains                    ||
+||    RFC 8785 canonical JSON, JOSE signing                                  ||
+||    SD-JWT / KB-JWT / dSD-JWT selective disclosure and delegation          ||
+||    constraint verification, A2A helpers, CLI demos                        ||
+||    library + CLI (no long-running service)                                ||
 ||____________________________________________________________________________||
                ||
                ||  experience writes, replay reads, knowledge lookup, scoring
@@ -220,6 +233,15 @@ A composable autonomous software engineering platform where coding agents act, r
 ||      POST /session/*     -- open / close working memory window           ||
 ||    stores: Qdrant (vectors)  SQLite (episodes)  Redis (session state)   ||
 ||    :8000                                                                  ||
+||                                                                            ||
+||  synapse          Rust                                                    ||
+||    in-memory agent task graph -- typed Goal / Plan / Step / Outcome recall||
+||    Neo4j-inspired property graph + Cypher subset + MVCC snapshot reads    ||
+||    slot-arena store, label + property B-tree index, lock-free snapshots   ||
+||    microsecond reads inside the tool-call loop                            ||
+||    in-process by default; optional synapsed daemon over gRPC / HTTP / MCP ||
+||    consumers: forge-agent, ferrum-agent, cl-agent (planner / replay)      ||
+||    pre-1.0  --  phases 1-3 (store / index / tx) shipped                   ||
 ||                                                                            ||
 ||  ferrum-evals     Python                                                  ||
 ||    evaluation harness -- scores every CI run and overnight session       ||
@@ -390,6 +412,9 @@ A composable autonomous software engineering platform where coding agents act, r
 ||  ferrum-memory      8000    REST/JSON + FastAPI    forge-agent             ||
 ||                                                    ferrum-agent            ||
 ||                                                    ferrum-evals            ||
+||  synapse            in-proc embedded lib           forge-agent             ||
+||  synapsed (opt)             gRPC / HTTP / MCP      ferrum-agent            ||
+||                                                    cl-agent                ||
 ||  taste-memory       8001    REST/JSON + FastAPI    ferrum-agent planner   ||
 ||  ferrum-evals       8002    REST/JSON + OTLP       forge-agent             ||
 ||                                                    ferrum-agent reviewer   ||
