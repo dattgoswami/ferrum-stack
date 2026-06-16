@@ -9,6 +9,7 @@ A composable autonomous software engineering platform where coding agents act, r
 | 4 | [forge-agent](https://github.com/dattgoswami/forge-agent) | Python | Continual-learning coding agent — executes tasks via TDD, learns from outcomes, improves across runs. |
 | 4 | [ferrum-agent](https://github.com/dattgoswami/ferrum-agent) | Python | Multi-agent orchestration runtime — planning, execution, review, memory, and human approval in one control plane. |
 | 4 | [cl-agent](https://github.com/dattgoswami/cl-agent) | Python | Reusable CL substrate — captures episodes, replays experience, and distills reusable skills without fine-tuning. |
+| 4 | [java-code-review-agent](https://github.com/dattgoswami/java-code-review-agent) | Python | LangGraph ReAct review agent — deterministic static analysis (security, smells, bugs) over Java repos, LLM-enriched severity-ranked findings, optional GitHub PR comments. |
 | 3 | [ferrum-mcp](https://github.com/dattgoswami/ferrum-mcp) | Rust | Coding-first MCP server — typed tool surface for agents, with optional crypto, DeFi, and memory tools. |
 | 3 | [ap2-rust](https://github.com/dattgoswami/ap2-rust) | Rust | Agent-payments trust layer — AP2 mandates, SD-JWT chains, constraint verification, A2A helpers, CLI demos. |
 | 3 | [taste-memory](https://github.com/dattgoswami/taste-memory) | Python | Preference and persona memory — user profiles, versioned prompt assets, episodic interaction memory for agents. |
@@ -44,6 +45,10 @@ A composable autonomous software engineering platform where coding agents act, r
 ## Synapse Fit
 
 `synapse` sits in Layer 2 as the agent task-graph memory. Where `ferrum-memory` stores free-form episodes and vectors for hybrid retrieval, `synapse` stores the typed `Goal` / `Plan` / `Step` / `Tool` / `Outcome` graph behind each run — first-class edges, microsecond reads inside the tool-call loop, and a small Cypher subset for traversal. Default deployment is in-process (every agent links the engine); the optional `synapsed` daemon exposes the same engine over gRPC / HTTP / MCP when multiple agent processes need to share one memory.
+
+## Code Review Fit
+
+`java-code-review-agent` sits in Layer 4 as a specialized, language-aware review surface. It runs deterministic static analysis first (regex + AST for SQLi, hardcoded secrets, insecure deserialization, code smells, and likely bugs), then a LangGraph ReAct loop lets Claude enrich findings with line-level context, fix snippets, and calibrated severity before emitting a Pydantic-validated `ReviewReport` and (optionally) posting GitHub PR comments. It maps onto the `review` step in `ferrum-agent`'s plan → execute → review → approve loop, and its determinism-before-LLM and structured-output patterns mirror the rest of the platform.
 
 ---
 
