@@ -40,6 +40,8 @@ services that run them. This repo is the map. Each project lives in its own repo
 | [ferrum-memory](https://github.com/dattgoswami/ferrum-memory) | Python | Working memory, hybrid search, and prioritized replay of past episodes. |
 | [synapse](https://github.com/dattgoswami/synapse) | Rust | In-memory graph database for agent goals, plans, steps, and outcomes. |
 | [ferrum-evals](https://github.com/dattgoswami/ferrum-evals) | Python | Scores correctness, safety, and trajectories, plus continual-learning metrics. |
+| [learning-layer](https://github.com/dattgoswami/learning-layer) | Python | Turns repeated agent failures into skills, and keeps a skill only if it beats a frozen test suite. |
+| [the-measurement-standard](https://github.com/dattgoswami/the-measurement-standard) | Python | Protocol and tool for measuring whether an agent improved while its model stayed frozen. |
 | [PersonalKB](https://github.com/dattgoswami/PersonalKB) | Python | Offline question answering over your own technical library. |
 
 **Runtime**
